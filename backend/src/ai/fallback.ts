@@ -45,14 +45,41 @@ function evidenceCheck(ids: string[]) {
 export function buildFallback(entityId: string, reason: string): InvestigationResponse {
   const entity = entityById.get(entityId)!;
   const risk = getRisk(entityId);
-  const onPath = getAttackPath(entityId).sequence.some(n => n.id === entityId);
+  const path = getAttackPath(entityId);
+  const onPath = path.sequence.some(n => n.id === entityId);
+  const swarm = path.swarm?.detected ? path.swarm : null;
 
   let content: {
     summary: string; confidence: 'low' | 'medium' | 'high'; narrative: NarrativeItem[];
     relationships: SuspiciousRelationshipFinding[]; actions: string[]; limits: string[];
   };
 
-  if (onPath) {
+  if (onPath && swarm) {
+    // Agent swarm: built from the deterministic classification and the path's own events.
+    const relById = new Map(path.steps.map(st => [st.relationship.id, st.relationship]));
+    content = {
+      summary: `${entity.label} is part of a potential ${swarm.pattern.toLowerCase()} involving ${swarm.agents} agents: `
+        + `${swarm.categories.map(c => c.name.toLowerCase()).join(', ')}.`,
+      confidence: 'medium',
+      narrative: swarm.categories.map(c => ({ text: c.finding, evidenceIds: c.evidenceIds })),
+      relationships: swarm.categories.flatMap(c => c.relationshipIds.slice(0, 1).map(id => {
+        const r = relById.get(id)!;
+        return { source: r.source, target: r.target, reason: `${c.name}: ${r.why ?? r.description}`, evidenceIds: [r.evidenceId] };
+      })),
+      actions: [
+        'Suspend the delegated task and revoke the borrowed credential, pending analyst approval.',
+        'Quarantine the poisoned document and search shared drives for the same hidden text.',
+        'Review every agent that read the document and every task it delegated in the same window.',
+        'Confirm with the destination owner what data was posted, using the tool-call logs.',
+        'Tighten tool allowlists so summarise-only agents have no outbound tools.',
+      ],
+      limits: [
+        'All data is synthetic; nothing here is a real threat-intel verdict.',
+        'Tool-call logs show what was sent, not whether the destination kept it.',
+        'Categories come from fixed rules over this dataset, not from learned agent baselines.',
+      ],
+    };
+  } else if (onPath) {
     // The canned story is about FINANCE-LAPTOP-01; name the entity actually being viewed.
     const summary = entity.id === 'ep-001'
       ? CANNED.summary

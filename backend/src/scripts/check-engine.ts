@@ -19,3 +19,9 @@ console.log(path.sequence.map(n => n.label).join(' > '));
 for (const s of path.steps) console.log(`  ${s.order} ${s.relationship.id} ${s.mitre.map(t => t.id).join(', ') || '(unmapped)'}`);
 
 console.log(`found=${getAttackPath('ep-003').found}`);
+
+const swarmPath = getAttackPath('agent-002');
+console.log(`swarm steps=${swarmPath.steps.length} pattern=${swarmPath.swarm?.pattern} agents=${swarmPath.swarm?.agents} tasks=${swarmPath.swarm?.spawnedTasks}`);
+for (const c of swarmPath.swarm?.categories ?? []) console.log(`  ${c.key} ${c.technique.id} ${c.relationshipIds.join(',')}`);
+console.log(`benign agent path found=${getAttackPath('agent-005').found} swarm=${getAttackPath('agent-005').swarm?.detected ?? null}`);
+console.log(`phishing swarm=${getAttackPath('ep-001').swarm}`);

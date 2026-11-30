@@ -16,7 +16,9 @@ const DEMO = {
   defaultFocusId: 'ip-001',
   scenarios: [
     { id: 'ip-001', label: 'Finance laptop intrusion · 185.220.101.45' },
+    { id: 'agent-002', label: 'Agent swarm: prompt-injection cascade' },
     { id: 'ep-003', label: 'Benign: dev workstation false positive' },
+    { id: 'agent-005', label: 'Benign: calendar agent, routine tool use' },
   ],
 };
 

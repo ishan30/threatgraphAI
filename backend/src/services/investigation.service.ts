@@ -57,6 +57,12 @@ export function buildPack(entityId: string) {
     relationships,
     events,
     attackPath: path.found ? path.steps.map(s => s.relationship.id) : [],
+    // Deterministic agent-swarm classification (null when no agents are involved).
+    agentSwarm: path.swarm && path.swarm.detected
+      ? { pattern: path.swarm.pattern, agents: path.swarm.agents, spawnedTasks: path.swarm.spawnedTasks,
+          categories: path.swarm.categories.map(c => ({ name: c.name, finding: c.finding, evidenceIds: c.evidenceIds,
+            technique: `${c.technique.id} ${c.technique.name}` })) }
+      : null,
   };
 }
 
@@ -150,6 +156,7 @@ export async function investigate(entityId: string): Promise<InvestigationRespon
 
   const pack = buildPack(entityId);
   let response;
+  const started = Date.now();
   try {
     response = await callClaude(SYSTEM_PROMPT, buildUserPrompt(pack), AI_OUTPUT_JSON_SCHEMA as unknown as Record<string, unknown>);
   } catch (err) {
@@ -172,6 +179,12 @@ export async function investigate(entityId: string): Promise<InvestigationRespon
     return buildFallback(entityId, 'invalid_output');
   }
 
-  return enforce(parsed, pack, entityId);
+  const result = enforce(parsed, pack, entityId);
+  result.meta.usage = {
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+    durationMs: Date.now() - started,
+  };
+  return result;
 }
 

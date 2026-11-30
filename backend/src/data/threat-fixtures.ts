@@ -1,7 +1,9 @@
 import type { Entity, Relationship, SecurityEvent } from '../models/graph.types';
+import { SWARM_ENTITIES, SWARM_RELATIONSHIPS, SWARM_EVENTS } from './agent-swarm-fixtures';
 
 // Synthetic dataset ported from prototype/index.html. Do not invent records here.
-// Counts: 22 entities, 27 relationships, 24 events.
+// Counts: 22 entities, 27 relationships, 24 events, plus the agent-swarm scenario
+// (agent-swarm-fixtures.ts: 17 entities, 13 relationships, 13 events) appended at the end.
 
 export const ENTITIES: Entity[] = [
   {
@@ -921,3 +923,8 @@ export const EVENTS: SecurityEvent[] = [
     "fields": {}
   }
 ];
+
+// Agent-swarm scenario (see agent-swarm-fixtures.ts).
+ENTITIES.push(...SWARM_ENTITIES);
+RELATIONSHIPS.push(...SWARM_RELATIONSHIPS);
+EVENTS.push(...SWARM_EVENTS);

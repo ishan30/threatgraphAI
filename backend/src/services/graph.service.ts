@@ -5,6 +5,7 @@ import { RELATIONSHIPS, ENTITIES } from '../data/threat-fixtures';
 import { entityById, eventById, near } from './traversal';
 import { getRisk } from './risk.service';
 import { mitreFor } from '../data/mitre-attack';
+import { classifySwarm } from './swarm.service';
 
 export { near } from './traversal';
 
@@ -37,12 +38,14 @@ function subgraph(focusId: string, scope: '2hop' | 'full' | 'custom', ids: Set<s
   return { focusId, scope: scope === 'custom' ? '2hop' : scope, nodes, edges, events };
 }
 
-/** scope '2hop': everything within 2 hops over all relationships. 'full': the whole dataset. */
+/**
+ * scope '2hop': everything within 2 hops over all relationships.
+ * 'full': everything connected to the focus. The dataset holds separate scenarios
+ * (phishing intrusion, agent swarm, benign clusters), so unrelated ones stay out of view.
+ */
 export function buildGraph(focusId: string, scope: '2hop' | 'full'): GraphResponse {
   if (!entityById.has(focusId)) throw new Error(`Unknown entity ${focusId}`);
-  const ids = scope === 'full'
-    ? new Set(ENTITIES.map(e => e.id))
-    : new Set(Object.keys(near(focusId, 2, false)));
+  const ids = new Set(Object.keys(near(focusId, scope === 'full' ? ENTITIES.length : 2, false)));
   return subgraph(focusId, scope, ids);
 }
 
@@ -57,7 +60,7 @@ export function buildOneHop(focusId: string): GraphResponse {
  * suspicious edges around the entity, ordered by time.
  */
 export function getAttackPath(entityId: string): AttackPathResponse {
-  const empty: AttackPathResponse = { entityId, found: false, sequence: [], steps: [] };
+  const empty: AttackPathResponse = { entityId, found: false, sequence: [], steps: [], swarm: null };
   if (!entityById.has(entityId)) return empty;
 
   const component = near(entityId, 99, true);
@@ -82,6 +85,6 @@ export function getAttackPath(entityId: string): AttackPathResponse {
     mitre: mitreFor(r.id),
   }));
 
-  return { entityId, found: steps.length > 0, sequence: seqIds.map(nodeData), steps };
+  return { entityId, found: steps.length > 0, sequence: seqIds.map(nodeData), steps, swarm: classifySwarm(entityId) };
 }
 

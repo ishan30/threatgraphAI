@@ -149,6 +149,13 @@ h2.ent.mono{font:500 20px/1.3 "JetBrains Mono",monospace;letter-spacing:-.01em}
 .mitre .tech{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--edge);background:var(--bg);padding:3px 7px;font-size:11.5px;color:var(--ink2);text-decoration:none}
 .mitre .tech .mono{color:var(--pop);font-weight:700}
 .mitre .tech:hover{border-color:var(--pop);color:var(--ink)}
+.swarm{border:1px solid color-mix(in srgb,var(--crit) 45%,transparent);background:color-mix(in srgb,var(--crit) 6%,var(--bg));padding:12px 14px;margin:10px 0 16px}
+.swarm .cat{border-top:1px solid var(--line);padding:9px 0 4px}
+.swarm .cat .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.swarm .cat p{margin:4px 0 6px;font-size:12.5px;color:var(--ink2)}
+.swarm .cat .ids{display:flex;flex-wrap:wrap;gap:4px}
+.swarm .tech{font-size:11.5px;text-decoration:none;border:1px solid var(--edge);padding:2px 6px;background:var(--bg)}
+.swarm .tech .mono{color:var(--pop);font-weight:700}
 .empty{text-align:center;padding:40px 12px;color:var(--ink2)}
 .empty b{display:block;color:var(--ink);font:800 21px/1.2 Manrope,sans-serif;margin-bottom:8px}
 .stages{list-style:none;padding:0;margin:16px 0}
@@ -182,4 +189,3 @@ h2.ent.mono{font:500 20px/1.3 "JetBrains Mono",monospace;letter-spacing:-.01em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 app-root{display:contents}
-

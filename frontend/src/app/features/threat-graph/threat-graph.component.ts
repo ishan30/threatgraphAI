@@ -26,18 +26,20 @@ interface Tip { label: string; type: EntityType; score: number; level: RiskLevel
       <button class="fp link" (click)="store.select(store.focusId())">{{ focusLabel() }}</button>
       <span class="seg" role="group" aria-label="Graph scope">
         <button [class.on]="store.scope() === '2hop'" (click)="store.setScope('2hop')">2 hops</button>
-        <button [class.on]="store.scope() === 'full'" (click)="store.setScope('full')">Full dataset</button>
+        <button [class.on]="store.scope() === 'full'" (click)="store.setScope('full')">All connected</button>
       </span>
       {{ visibleNodes().length }} shown
     </span>
     <span class="sep"></span>
     @for (t of typeKeys; track t) {
+      @if (countType(t) || store.hiddenTypes().has(t)) {
       <button class="chip"
         [class.off]="store.hiddenTypes().has(t)"
         [disabled]="!countType(t) && !store.hiddenTypes().has(t)"
         (click)="store.toggleType(t)">
         <app-icon [type]="t" /> {{ TYPE_META[t].name }} <span class="n">{{ countType(t) }}</span>
       </button>
+      }
     }
     <span class="sep"></span>
     @for (l of levelKeys; track l) {

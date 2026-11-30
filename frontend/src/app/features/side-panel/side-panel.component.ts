@@ -132,12 +132,39 @@ import {
           </div>
         } @else {
           <div class="kind"><span class="tag hyp">Potential attack path</span> not a confirmed attack</div>
+          @if (p.swarm?.detected) {
+            @let sw = p.swarm!;
+            <div class="swarm">
+              <div class="kind"><span class="tag sus">Agent swarm attack</span> rule engine, not AI</div>
+              <p class="headline" style="margin:8px 0 4px"><span class="em">{{ sw.pattern }}</span></p>
+              <p class="desc" style="margin:0 0 10px">{{ sw.agents }} agents on the path · {{ sw.spawnedTasks }} sub-agent tasks spawned · {{ sw.categories.length }} attack categories</p>
+              @for (c of sw.categories; track c.key) {
+                <div class="cat">
+                  <div class="h">
+                    <b>{{ c.name }}</b>
+                    <a class="tech" [href]="mitreUrl(c.technique.id)" target="_blank" rel="noopener" [title]="c.technique.tactic + ': ' + c.technique.name"><span class="mono">{{ c.technique.id }}</span></a>
+                  </div>
+                  <p>{{ c.finding }}</p>
+                  <div class="ids">@for (e of c.evidenceIds; track e) { <span class="tag obs mono">{{ e }}</span> }</div>
+                </div>
+              }
+            </div>
+          }
+          @if (p.swarm?.detected) {
+          <p class="headline">
+            {{ p.steps.length }} suspicious relationships link
+            <span class="em">{{ countOf(p.sequence, 'agent') }} agents</span>,
+            <span class="em">{{ countOf(p.sequence, 'tool') }} tools</span> and
+            <span class="em">{{ countOf(p.sequence, 'alert') }} alerts</span>.
+          </p>
+          } @else {
           <p class="headline">
             {{ p.steps.length }} suspicious relationships link
             <span class="em">{{ countOf(p.sequence, 'ip') }} external IPs</span> to
             <span class="em">{{ countOf(p.sequence, 'alert') }} alerts</span> on
             <span class="em">{{ endpointLabel(p.sequence) }}</span>.
           </p>
+          }
           <div class="chain">
             @for (n of p.sequence; track n.id; let i = $index) {
               @if (i) { <em>→</em> }
@@ -148,7 +175,7 @@ import {
           </div>
           @let tactics = tacticsOf(p.steps);
           @if (tactics.length) {
-            <div class="kind" style="margin-top:4px">MITRE ATT&amp;CK tactics <small style="text-transform:none;letter-spacing:0;font-weight:500">· analyst mapping</small></div>
+            <div class="kind" style="margin-top:4px">MITRE ATT&amp;CK / ATLAS tactics <small style="text-transform:none;letter-spacing:0;font-weight:500">· analyst mapping</small></div>
             <div class="tactics">
               @for (t of tactics; track t; let i = $index) {
                 @if (i) { <em>→</em> }
@@ -216,6 +243,12 @@ import {
           <div class="meta">
             <span>Risk <b [style.color]="levelColour(r.riskLevel)">{{ LEVEL_LABEL[r.riskLevel] }} · {{ r.riskScore }}</b> <small>(engine)</small></span>
             <span>Confidence <b>{{ r.confidence }}</b></span>
+            @if (r.meta.usage; as u) {
+              <span [title]="'From the API response: ' + u.inputTokens + ' input tokens, ' + u.outputTokens + ' output tokens'">
+                Tokens <b>{{ (u.inputTokens + u.outputTokens).toLocaleString() }}</b>
+                <small>({{ u.inputTokens.toLocaleString() }} in · {{ u.outputTokens.toLocaleString() }} out · {{ (u.durationMs / 1000).toFixed(1) }} s)</small>
+              </span>
+            }
           </div>
 
           <div class="card">
@@ -286,7 +319,11 @@ export class SidePanelComponent {
   countOf(nodes: GraphNodeData[], type: EntityType) { return nodes.filter(n => n.type === type).length; }
   /** Tactics in first-seen order along the path, for the kill-chain summary. */
   tacticsOf(steps: AttackPathStep[]) { return [...new Set(steps.flatMap(s => s.mitre.map(t => t.tactic)))]; }
-  mitreUrl(id: string) { return `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`; }
+  mitreUrl(id: string) {
+    return id.startsWith('AML.')
+      ? `https://atlas.mitre.org/techniques/${id}`
+      : `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`;
+  }
   endpointLabel(nodes: GraphNodeData[]) { return nodes.find(n => n.type === 'endpoint')?.label ?? 'one host'; }
   labelOf(id: string) { return this.store.graph()?.nodes.find(n => n.data.id === id)?.data.label ?? id; }
 

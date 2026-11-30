@@ -1,5 +1,6 @@
 import type { Indicators, RiskAssessment, RiskHit, RiskLevel, ScoredEntity } from '../models/graph.types';
 import { entityById, adjacency, near } from './traversal';
+import { categoriesFor } from './swarm.service';
 
 // Deterministic risk engine. Ported from prototype/index.html (RULES and the risk loop).
 // Claude only explains these scores; it never changes them.
@@ -9,7 +10,10 @@ const RULES: { key: keyof Indicators; points: number; name: string }[] = [
   { key: 'suspDomain', points: 20, name: 'Suspicious domain association' },
   { key: 'encodedPs', points: 25, name: 'Encoded PowerShell execution' },
   { key: 'suspHash', points: 20, name: 'Suspicious file hash association' },
+  { key: 'promptInjection', points: 25, name: 'Prompt-injection content in dataset' },
 ];
+// Each agent-swarm category the entity takes part in directly (see swarm.service.ts).
+const SWARM_POINTS = 20;
 const ALERT_RULE = 'Related security alert';
 const ALERT_POINTS = 10;
 
@@ -54,6 +58,10 @@ function computeRisk(id: string): RiskAssessment {
     if (viaSusp !== undefined) {
       hits.push({ points: ALERT_POINTS, rule: ALERT_RULE, viaEntityId: viaSusp, viaLabel: entityById.get(viaSusp)!.label, hops: dist[viaSusp] });
     }
+  }
+
+  for (const c of categoriesFor(id)) {
+    hits.push({ points: SWARM_POINTS, rule: `Agent swarm pattern: ${c.name}`, viaEntityId: id, viaLabel: entityById.get(id)!.label, hops: 0 });
   }
 
   const score = Math.min(100, hits.reduce((sum, h) => sum + h.points, 0));

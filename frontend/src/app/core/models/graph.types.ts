@@ -1,10 +1,12 @@
-export type EntityType = 'ip' | 'domain' | 'endpoint' | 'hash' | 'process' | 'alert';
+export type EntityType = 'ip' | 'domain' | 'endpoint' | 'hash' | 'process' | 'alert'
+  | 'agent' | 'tool' | 'credential' | 'document';
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type RelationshipType =
   | 'COMMUNICATES_WITH' | 'RESOLVES_TO' | 'CONNECTS_TO' | 'EXECUTES_ON'
-  | 'CREATES_FILE' | 'ASSOCIATED_WITH' | 'TRIGGERED_ALERT';
+  | 'CREATES_FILE' | 'ASSOCIATED_WITH' | 'TRIGGERED_ALERT'
+  | 'READS' | 'DELEGATES_TO' | 'USES_CREDENTIAL' | 'CALLS_TOOL' | 'SPAWNS';
 
-export interface Indicators { suspIp?: boolean; suspDomain?: boolean; encodedPs?: boolean; suspHash?: boolean; }
+export interface Indicators { suspIp?: boolean; suspDomain?: boolean; encodedPs?: boolean; suspHash?: boolean; promptInjection?: boolean; }
 
 export interface Entity {
   id: string; type: EntityType; label: string; description: string;
@@ -13,6 +15,8 @@ export interface Entity {
   severity?: 'low' | 'medium' | 'high';         // alerts only
   fields: Record<string, string>;               // display facts: SHA256, PID, Owner...
   evidenceIds: string[];                        // event ids touching this entity
+  allowedTools?: string[];                      // agents only: tool ids the agent may call
+  issuedTo?: string;                            // credentials only: agent id the credential belongs to
 }
 
 export interface Relationship {
@@ -55,7 +59,21 @@ export interface AttackPathStep {
   event: SecurityEvent; why: string;
   mitre: MitreTechnique[];                      // analyst-curated mapping; empty when unmapped
 }
-export interface AttackPathResponse { entityId: string; found: boolean; sequence: GraphNodeData[]; steps: AttackPathStep[]; }
+export type SwarmCategoryKey =
+  | 'prompt_injection_propagation' | 'credential_misuse' | 'tool_outside_allowlist' | 'runaway_fan_out' | 'exfiltration';
+export interface SwarmCategory {
+  key: SwarmCategoryKey; name: string; finding: string;   // finding: what the rule saw, built from the data
+  relationshipIds: string[]; evidenceIds: string[]; technique: MitreTechnique;
+}
+/** Deterministic agent-swarm classification of the suspicious component. Claude never sets this. */
+export interface SwarmAssessment {
+  detected: boolean; pattern: string;                     // overall label, e.g. "Prompt-injection cascade"
+  agents: number; spawnedTasks: number; categories: SwarmCategory[];
+}
+export interface AttackPathResponse {
+  entityId: string; found: boolean; sequence: GraphNodeData[]; steps: AttackPathStep[];
+  swarm: SwarmAssessment | null;                          // null when no agents are on the path
+}
 
 export interface NarrativeItem { text: string; evidenceIds: string[]; }
 export interface SuspiciousRelationshipFinding { source: string; target: string; reason: string; evidenceIds: string[]; }
@@ -72,6 +90,7 @@ export interface InvestigationResponse {
     source: 'live' | 'fallback'; model: string; fallbackReason?: string;
     evidenceCheck: { cited: number; valid: number }; droppedIds: string[];
     droppedFindings: number;                     // narrative items or relationships removed by enforcement
+    usage?: { inputTokens: number; outputTokens: number; durationMs: number };  // live calls only, from the API response
   };
 }
 

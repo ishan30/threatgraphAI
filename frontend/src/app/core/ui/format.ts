@@ -9,6 +9,10 @@ export const TYPE_META: Record<EntityType, { name: string; shape: string }> = {
   hash: { name: 'File hash', shape: 'round-pentagon' },
   process: { name: 'Process', shape: 'round-hexagon' },
   alert: { name: 'Alert', shape: 'round-octagon' },
+  agent: { name: 'AI agent', shape: 'barrel' },
+  tool: { name: 'Agent tool', shape: 'round-tag' },
+  credential: { name: 'Credential', shape: 'cut-rectangle' },
+  document: { name: 'Document', shape: 'rhomboid' },
 };
 
 export const ICON_PATHS: Record<EntityType, string> = {
@@ -18,6 +22,10 @@ export const ICON_PATHS: Record<EntityType, string> = {
   hash: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   process: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>',
   alert: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M12 8.5v4.5M12 16.2v.3"/>',
+  agent: '<rect x="4.5" y="8" width="15" height="11" rx="2.5"/><path d="M12 4v4M9.5 12.5v1M14.5 12.5v1M9.5 16h5M2.5 12.5v2M21.5 12.5v2"/>',
+  tool: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  credential: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l3 3M13.5 9.5l2 2"/>',
+  document: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12h6M9 15.5h6M9 19h3"/>',
 };
 
 export const REL_LABEL: Record<RelationshipType, string> = {
@@ -28,6 +36,11 @@ export const REL_LABEL: Record<RelationshipType, string> = {
   CREATES_FILE: 'creates file',
   ASSOCIATED_WITH: 'associated with',
   TRIGGERED_ALERT: 'triggered alert',
+  READS: 'reads',
+  DELEGATES_TO: 'delegates to',
+  USES_CREDENTIAL: 'uses credential',
+  CALLS_TOOL: 'calls tool',
+  SPAWNS: 'spawns',
 };
 
 export const LEVEL_LABEL: Record<RiskLevel, string> = {

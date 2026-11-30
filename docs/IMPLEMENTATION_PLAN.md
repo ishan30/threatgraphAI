@@ -14,7 +14,7 @@ The clickable reference is `prototype/index.html`, and it is published here: htt
 | Data | In-memory TypeScript fixtures ported from the prototype: 22 entities, 27 relationships, 24 events |
 | Risk | Indicator flags in fixtures; backend rules compute scores (section 5). Claude never scores |
 | Attack path | Connected component of suspicious relationships, ordered by timestamp (section 6) |
-| Graph scope | Search shows the 2-hop neighbourhood of the searched entity; a toggle shows the full dataset |
+| Graph scope | Search shows the 2-hop neighbourhood of the searched entity; a toggle shows everything connected to the focus ("All connected") |
 | AI | Claude gets an evidence pack of IDs and facts and returns structured JSON. The backend validates it and drops unknown IDs. If the call fails, the backend returns a labelled canned fallback |
 | Model | `CLAUDE_MODEL` env var. `claude-haiku-5-5` while building; `claude-sonnet-5-5` or `claude-opus-5-5` for the demo |
 | Look | CRED-style neo-pop: pure black, white type, Manrope + JetBrains Mono, sharp corners, raised 3D buttons, one violet accent (`#8f6bff`) for AI and the attack path |
@@ -265,3 +265,13 @@ Buffer: about 10 min. If you are behind schedule, cut in this order: `/api/expan
 3. Click **Explore attack path**. 15 steps light up in order on the graph and in the panel, each with evidence, time and why it matters. The ATT&CK tactic chain shows above the steps, and every step except r11 shows its technique tags.
 4. Click **Investigate with AI**. The stages run, then the summary, narrative with evidence chips, suspicious relationships, next steps, limitations and the evidence check appear. The model name is visible.
 5. Choose the "Benign: dev workstation" scenario. There is no attack path, everything is Low, and the AI says the activity looks routine.
+
+## 11. Additions after the MVP
+
+- **MITRE mapping:** `backend/src/data/mitre-attack.ts` maps suspicious relationships to ATT&CK (T…) and ATLAS (AML.T…) techniques. `AttackPathStep.mitre: MitreTechnique[]`. Analyst-curated, kept apart from the evidence; unmapped when the event does not show a technique.
+- **Agent swarm scenario:** `backend/src/data/agent-swarm-fixtures.ts` (17 entities, 13 relationships, 13 events), appended to the dataset by `threat-fixtures.ts`. New entity types `agent | tool | credential | document`; new relationship types `READS | DELEGATES_TO | USES_CREDENTIAL | CALLS_TOOL | SPAWNS`; new optional fields `Entity.allowedTools`, `Entity.issuedTo`, `Indicators.promptInjection`.
+- **Swarm classifier:** `backend/src/services/swarm.service.ts`. Deterministic rules over the suspicious component: prompt-injection propagation (agent reads flagged content, then delegates), credential misuse (credential used by an agent other than `issuedTo`), tool outside allowlist (`allowedTools`), runaway fan-out (`Tasks spawned` ≥ 20 in one SPAWNS event), exfiltration (agent tool sends to a `suspDomain`). Returned as `AttackPathResponse.swarm` and included in the AI evidence pack; Claude explains it but never sets it.
+- **Risk:** new rule `promptInjection` (25) and +20 per swarm category the entity takes part in directly.
+- **Graph scope `full`:** everything connected to the focus, so separate scenarios do not mix.
+- **Demo scenarios:** `agent-002` (agent swarm) and `agent-005` (benign calendar agent).
+
