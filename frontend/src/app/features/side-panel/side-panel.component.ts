@@ -127,7 +127,7 @@ import {
         @if (!p || !p.found) {
           <div class="empty">
             <b>No potential attack path</b>
-            {{ store.activeId() }} has no suspicious relationships in the dataset. Not every connection is malicious.<br><br>
+            {{ entity?.label ?? store.activeId() }} has no suspicious relationships in the dataset. Not every connection is malicious.<br><br>
             <button class="btn" (click)="store.loadFocus('ep-001')">Try FINANCE-LAPTOP-01</button>
           </div>
         } @else {
@@ -235,7 +235,8 @@ import {
             <ul class="todo">@for (l of r.limitations; track $index) { <li>{{ l }}</li> }</ul>
           </div>
           <div class="check">✓ Evidence check: {{ r.meta.evidenceCheck.valid }}/{{ r.meta.evidenceCheck.cited }} cited IDs exist in the dataset
-            @if (r.meta.droppedIds.length) { · {{ r.meta.droppedIds.length }} removed }
+            @if (r.meta.droppedIds.length) { · {{ r.meta.droppedIds.length }} unknown IDs removed }
+            @if (r.meta.droppedFindings) { · {{ r.meta.droppedFindings }} unsupported findings removed }
           </div>
           <div class="acts" style="margin-top:14px"><button class="btn" (click)="store.runAi()">Run again</button></div>
         }

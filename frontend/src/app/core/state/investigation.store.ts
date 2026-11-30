@@ -77,7 +77,7 @@ export class InvestigationStore {
   constructor() {
     this.api.demo().subscribe({
       next: d => { this.scenarios.set(d.scenarios); this.loadFocus(d.defaultFocusId); },
-      error: () => this.backendDown(),
+      error: () => this.reportBackendDown(),
     });
   }
 
@@ -91,6 +91,7 @@ export class InvestigationStore {
     this.tab.set('details');
     this.error.set(null);
     this.flow.update(f => ({ ...f, search: true }));
+    this.scope.set('2hop'); // a new focus always starts from its 2-hop neighbourhood
     this.fetchGraph();
     this.loadDetail();
   }
@@ -155,7 +156,7 @@ export class InvestigationStore {
         }
         this.animateLit(p.steps.length);
       },
-      error: () => this.backendDown(),
+      error: () => this.reportBackendDown(),
     });
   }
 
@@ -235,7 +236,7 @@ export class InvestigationStore {
         if (token !== this.seq) return;
         this.graph.set(null);
         this.graphLoading.set(false);
-        this.backendDown();
+        this.reportBackendDown();
       },
     });
   }
@@ -283,7 +284,7 @@ export class InvestigationStore {
     this.aiTimers.delete(id);
   }
 
-  private backendDown() {
+  reportBackendDown() {
     this.status.set({ text: 'Backend unreachable', busy: false });
     this.error.set('Backend unreachable. Start it with: cd backend && npm run dev');
   }

@@ -68,6 +68,7 @@ export interface InvestigationResponse {
   meta: {
     source: 'live' | 'fallback'; model: string; fallbackReason?: string;
     evidenceCheck: { cited: number; valid: number }; droppedIds: string[];
+    droppedFindings: number;                     // narrative items or relationships removed by enforcement
   };
 }
 

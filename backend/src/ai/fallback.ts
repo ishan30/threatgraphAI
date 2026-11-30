@@ -99,6 +99,7 @@ export function buildFallback(entityId: string, reason: string): InvestigationRe
       fallbackReason: reason,
       evidenceCheck: evidenceCheck(cited),
       droppedIds: [],
+      droppedFindings: 0,
     },
   };
 }

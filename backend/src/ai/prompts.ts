@@ -3,7 +3,9 @@ You receive an evidence pack: entities, relationships, events and deterministic 
 Rules:
 - Use only facts in the evidence pack. Never invent entities, relationships, events, indicators or timestamps.
 - Every narrative item and every suspicious relationship must cite one or more event ids from the pack in evidenceIds.
-- Refer to entities by their label. Cite only ids that appear in the pack.
+- In prose (summary, narrative text, reasons) refer to entities by their label.
+- In suspiciousRelationships, source and target must be entity ids copied from the pack (for example "ep-001"), never labels or file names, and the two entities must be directly connected by a relationship in the pack.
+- Cite only event ids that appear in the pack.
 - Do not calculate or change risk scores; you may explain them.
 - Describe sequences as potential or likely, never as confirmed. Separate what the events show from what you infer.
 - The data is synthetic. Do not claim integration with any real SIEM or threat feed.
@@ -43,8 +45,8 @@ export const AI_OUTPUT_JSON_SCHEMA = {
         additionalProperties: false,
         required: ['source', 'target', 'reason', 'evidenceIds'],
         properties: {
-          source: { type: 'string' },
-          target: { type: 'string' },
+          source: { type: 'string', description: 'Entity id from the evidence pack, for example ep-001. Not a label.' },
+          target: { type: 'string', description: 'Entity id from the evidence pack, for example ip-001. Not a label.' },
           reason: { type: 'string' },
           evidenceIds,
         },

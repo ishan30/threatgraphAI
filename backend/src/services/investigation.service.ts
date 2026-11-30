@@ -68,7 +68,12 @@ export function enforce(raw: AiOutputT, pack: Pack, entityId: string): Investiga
   const risk = getRisk(entityId);
   const validEvidence = new Set(pack.events.map(e => e.id));
   const packEntities = new Set(pack.entities.map(e => e.id));
+  // Claude is told to use ids; accept an exact label as a fallback so one slip does not erase a finding.
+  const idByLabel = new Map(pack.entities.map(e => [e.label.toLowerCase(), e.id]));
+  const resolve = (ref: string): string | null =>
+    packEntities.has(ref) ? ref : idByLabel.get(ref.trim().toLowerCase()) ?? null;
   const dropped = new Set<string>();
+  let droppedFindings = 0;
   let cited = 0;
   let valid = 0;
 
@@ -81,18 +86,28 @@ export function enforce(raw: AiOutputT, pack: Pack, entityId: string): Investiga
     return kept;
   };
 
-  const attackNarrative: NarrativeItem[] = raw.attackNarrative
-    .map(n => ({ text: n.text, evidenceIds: keepEvidence(n.evidenceIds) }))
-    .filter(n => n.evidenceIds.length > 0);
+  const attackNarrative: NarrativeItem[] = [];
+  for (const n of raw.attackNarrative) {
+    const evidenceIds = keepEvidence(n.evidenceIds);
+    if (evidenceIds.length > 0) attackNarrative.push({ text: n.text, evidenceIds });
+    else droppedFindings++;
+  }
 
   const suspiciousRelationships: SuspiciousRelationshipFinding[] = [];
   for (const f of raw.suspiciousRelationships) {
-    const realLink = pack.relationships.some(r =>
-      (r.source === f.source && r.target === f.target) || (r.source === f.target && r.target === f.source));
-    const endsInPack = packEntities.has(f.source) && packEntities.has(f.target);
+    const source = resolve(f.source);
+    const target = resolve(f.target);
     const evidence = keepEvidence(f.evidenceIds);
-    if (realLink && endsInPack && evidence.length > 0) {
-      suspiciousRelationships.push({ source: f.source, target: f.target, reason: f.reason, evidenceIds: evidence });
+    const realLink = !!source && !!target && pack.relationships.some(r =>
+      (r.source === source && r.target === target) || (r.source === target && r.target === source));
+    if (realLink && evidence.length > 0) {
+      // Merge a repeated finding on the same pair (either direction) instead of listing it twice.
+      const same = suspiciousRelationships.find(x =>
+        (x.source === source && x.target === target) || (x.source === target && x.target === source));
+      if (same) same.evidenceIds = [...new Set([...same.evidenceIds, ...evidence])];
+      else suspiciousRelationships.push({ source: source!, target: target!, reason: f.reason, evidenceIds: evidence });
+    } else {
+      droppedFindings++;
     }
   }
 
@@ -111,6 +126,7 @@ export function enforce(raw: AiOutputT, pack: Pack, entityId: string): Investiga
       model: getModel(),
       evidenceCheck: { cited, valid },
       droppedIds: [...dropped],
+      droppedFindings,
     },
   };
 }

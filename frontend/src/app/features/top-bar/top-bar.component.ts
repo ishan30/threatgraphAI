@@ -79,7 +79,7 @@ export class TopBarComponent {
         if (results.length) this.store.loadFocus(results[0].id);
         else this.store.noMatch(q);
       },
-      error: () => this.store.loadFocus(this.store.focusId()),
+      error: () => this.store.reportBackendDown(),
     });
   }
 
