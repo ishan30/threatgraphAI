@@ -4,6 +4,7 @@ import type {
 import { RELATIONSHIPS, ENTITIES } from '../data/threat-fixtures';
 import { entityById, eventById, near } from './traversal';
 import { getRisk } from './risk.service';
+import { mitreFor } from '../data/mitre-attack';
 
 export { near } from './traversal';
 
@@ -78,6 +79,7 @@ export function getAttackPath(entityId: string): AttackPathResponse {
     target: nodeData(r.target),
     event: eventById.get(r.evidenceId)!,
     why: r.why ?? '',
+    mitre: mitreFor(r.id),
   }));
 
   return { entityId, found: steps.length > 0, sequence: seqIds.map(nodeData), steps };

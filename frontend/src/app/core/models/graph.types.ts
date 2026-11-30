@@ -47,10 +47,13 @@ export interface EntityDetailResponse {
   events: SecurityEvent[];                      // events of its relationships, by time
 }
 
+export interface MitreTechnique { id: string; name: string; tactic: string; }  // MITRE ATT&CK Enterprise
+
 export interface AttackPathStep {
   order: number; relationship: Relationship;
   source: GraphNodeData; target: GraphNodeData;
   event: SecurityEvent; why: string;
+  mitre: MitreTechnique[];                      // analyst-curated mapping; empty when unmapped
 }
 export interface AttackPathResponse { entityId: string; found: boolean; sequence: GraphNodeData[]; steps: AttackPathStep[]; }
 

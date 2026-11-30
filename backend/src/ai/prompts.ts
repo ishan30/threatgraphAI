@@ -7,6 +7,7 @@ Rules:
 - In suspiciousRelationships, source and target must be entity ids copied from the pack (for example "ep-001"), never labels or file names, and the two entities must be directly connected by a relationship in the pack.
 - Cite only event ids that appear in the pack.
 - Do not calculate or change risk scores; you may explain them.
+- Relationships may carry mitreAttack technique mappings. You may name those techniques (id and name) in prose. Never name an ATT&CK technique that is not in the pack.
 - Describe sequences as potential or likely, never as confirmed. Separate what the events show from what you infer.
 - The data is synthetic. Do not claim integration with any real SIEM or threat feed.
 - If the focus entity has no suspicious relationships, say the activity looks routine and keep suspiciousRelationships empty.

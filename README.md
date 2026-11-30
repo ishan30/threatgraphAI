@@ -40,7 +40,7 @@ Check the engine without starting a server: `cd backend && npm run check`.
 
 1. Open http://localhost:4200. The graph around `185.220.101.45` loads.
 2. Click **FINANCE-LAPTOP-01**. The header shows a Critical score of 90, with the rule breakdown, alerts and evidence.
-3. Click **Explore attack path**. Fifteen steps light up, each with evidence, time and why it matters.
+3. Click **Explore attack path**. Fifteen steps light up, each with evidence, time and why it matters. The MITRE ATT&CK tactic chain (Resource Development → Initial Access → Execution → Defense Evasion → Command and Control) sits above the steps, and 14 of the 15 steps carry technique tags such as `T1059.001` that link to attack.mitre.org.
 4. Click **Investigate with AI**. The result shows the summary, narrative with evidence IDs, suspicious relationships, next steps and limitations.
 5. Pick "Benign: dev workstation false positive" from the scenario menu. There is no attack path, and the activity is routine.
 
@@ -49,6 +49,7 @@ Check the engine without starting a server: `cd backend && npm run check`.
 - **Data:** `backend/src/data/threat-fixtures.ts`, 22 entities, 27 relationships and 24 events.
 - **Risk engine:** `backend/src/services/risk.service.ts`. Deterministic rules. Claude never changes a score.
 - **Attack path:** the suspicious relationships in the connected component, in time order.
+- **MITRE ATT&CK:** `backend/src/data/mitre-attack.ts` maps suspicious relationships to ATT&CK techniques. It is an analyst-curated interpretation, kept apart from the evidence; a step is left unmapped when its event does not show a technique.
 - **AI:** `backend/src/services/investigation.service.ts`. Claude receives an evidence pack and returns structured JSON. The backend drops any evidence ID or link that is not in the dataset, and it stamps the engine's score onto the result.
 - **Frontend:** Angular standalone components with signals. One store (`core/state/investigation.store.ts`) holds all UI state. Cytoscape draws the graph.
 

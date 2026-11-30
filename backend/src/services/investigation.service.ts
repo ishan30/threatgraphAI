@@ -8,6 +8,7 @@ import { getAttackPath } from './graph.service';
 import { SYSTEM_PROMPT, buildUserPrompt, AI_OUTPUT_JSON_SCHEMA } from '../ai/prompts';
 import { callClaude, aiConfigured, getModel } from '../ai/claude.service';
 import { buildFallback } from '../ai/fallback';
+import { mitreFor } from '../data/mitre-attack';
 
 export type FallbackReason = 'no_api_key' | 'timeout' | 'api_error' | 'refusal' | 'max_tokens' | 'invalid_output';
 
@@ -38,7 +39,8 @@ export function buildPack(entityId: string) {
 
   const relationships = RELATIONSHIPS
     .filter(r => ids.has(r.source) && ids.has(r.target))
-    .map(r => ({ id: r.id, source: r.source, target: r.target, type: r.type, timestamp: r.timestamp, suspicious: r.suspicious, evidenceId: r.evidenceId }));
+    .map(r => ({ id: r.id, source: r.source, target: r.target, type: r.type, timestamp: r.timestamp, suspicious: r.suspicious, evidenceId: r.evidenceId,
+      mitreAttack: mitreFor(r.id).map(t => `${t.id} ${t.name} (${t.tactic})`) }));
 
   const evidence = [...new Set(relationships.map(r => r.evidenceId))];
   const events = evidence.map(id => {

@@ -16,5 +16,6 @@ console.log(`totals critical ${totals.critical}, high ${totals.high}, medium ${t
 const path = getAttackPath('ep-001');
 console.log(`steps=${path.steps.length}`);
 console.log(path.sequence.map(n => n.label).join(' > '));
+for (const s of path.steps) console.log(`  ${s.order} ${s.relationship.id} ${s.mitre.map(t => t.id).join(', ') || '(unmapped)'}`);
 
 console.log(`found=${getAttackPath('ep-003').found}`);

@@ -262,6 +262,6 @@ Buffer: about 10 min. If you are behind schedule, cut in this order: `/api/expan
 
 1. Open http://localhost:4200. The graph around `185.220.101.45` loads, and the tracker shows Search ✓.
 2. Click `FINANCE-LAPTOP-01`. The header shows 90 Critical and Details lists the risk breakdown, alerts, relationships and evidence.
-3. Click **Explore attack path**. 15 steps light up in order on the graph and in the panel, each with evidence, time and why it matters.
+3. Click **Explore attack path**. 15 steps light up in order on the graph and in the panel, each with evidence, time and why it matters. The ATT&CK tactic chain shows above the steps, and every step except r11 shows its technique tags.
 4. Click **Investigate with AI**. The stages run, then the summary, narrative with evidence chips, suspicious relationships, next steps, limitations and the evidence check appear. The model name is visible.
 5. Choose the "Benign: dev workstation" scenario. There is no attack path, everything is Low, and the AI says the activity looks routine.

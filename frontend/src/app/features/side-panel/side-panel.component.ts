@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import type { EntityType, GraphNodeData, RiskLevel } from '../../core/models/graph.types';
+import type { AttackPathStep, EntityType, GraphNodeData, RiskLevel } from '../../core/models/graph.types';
 import { AI_STAGES, InvestigationStore } from '../../core/state/investigation.store';
 import { IconComponent } from '../../core/ui/icon.component';
 import {
@@ -146,6 +146,16 @@ import {
               </button>
             }
           </div>
+          @let tactics = tacticsOf(p.steps);
+          @if (tactics.length) {
+            <div class="kind" style="margin-top:4px">MITRE ATT&amp;CK tactics <small style="text-transform:none;letter-spacing:0;font-weight:500">· analyst mapping</small></div>
+            <div class="tactics">
+              @for (t of tactics; track t; let i = $index) {
+                @if (i) { <em>→</em> }
+                <span class="pill">{{ t }}</span>
+              }
+            </div>
+          }
           @if (!store.path()) {
             <div class="acts"><button class="btn primary" (click)="store.showPath()">Highlight on graph</button></div>
           }
@@ -159,6 +169,15 @@ import {
                   {{ s.event.description }}
                 </div>
                 <p class="why"><b style="color:var(--ink)">Why it matters:</b> {{ s.why }}</p>
+                @if (s.mitre.length) {
+                  <div class="mitre">
+                    @for (t of s.mitre; track t.id) {
+                      <a class="tech" [href]="mitreUrl(t.id)" target="_blank" rel="noopener" [title]="t.tactic + ': ' + t.name">
+                        <span class="mono">{{ t.id }}</span> {{ t.name }}
+                      </a>
+                    }
+                  </div>
+                }
               </div>
             </div>
           }
@@ -265,6 +284,9 @@ export class SidePanelComponent {
   fieldEntries(fields: Record<string, string>) { return Object.entries(fields).map(([key, value]) => ({ key, value })); }
 
   countOf(nodes: GraphNodeData[], type: EntityType) { return nodes.filter(n => n.type === type).length; }
+  /** Tactics in first-seen order along the path, for the kill-chain summary. */
+  tacticsOf(steps: AttackPathStep[]) { return [...new Set(steps.flatMap(s => s.mitre.map(t => t.tactic)))]; }
+  mitreUrl(id: string) { return `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`; }
   endpointLabel(nodes: GraphNodeData[]) { return nodes.find(n => n.type === 'endpoint')?.label ?? 'one host'; }
   labelOf(id: string) { return this.store.graph()?.nodes.find(n => n.data.id === id)?.data.label ?? id; }
 
